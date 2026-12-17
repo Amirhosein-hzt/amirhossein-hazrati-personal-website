@@ -1,5 +1,7 @@
+const desktopNav = document.querySelector<HTMLElement>('.desktop-nav');
+const desktopLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a'));
 const navigation = document.querySelectorAll<HTMLAnchorElement>('.header nav a');
-const sections = Array.from(navigation).slice(0, 5)
+const sections = desktopLinks
   .flatMap(link => {
     const section = document.getElementById(link.hash.slice(1));
     return section ? [section] : [];
@@ -31,19 +33,31 @@ desktop.addEventListener('change', () => {
 
 let frame = 0;
 let active = '';
+let measureIndicator = true;
 function updateNavigation() {
   frame = 0;
   const root = document.documentElement;
   const distance = root.scrollHeight - innerHeight;
   const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
-  root.style.setProperty('--progress', String(progress));
-
   const threshold = (header?.offsetHeight ?? 0) + 32;
   let next = '';
   for (const section of sections) {
     if (section.getBoundingClientRect().top <= threshold) next = section.id;
   }
   if (progress === 1) next = sections.at(-1)?.id ?? next;
+  const activeLink = desktopLinks.find(link => link.hash === `#${next}`);
+  const indicator = activeLink && (measureIndicator || active !== next)
+    ? { left: activeLink.offsetLeft, width: activeLink.offsetWidth }
+    : undefined;
+
+  root.style.setProperty('--progress', String(progress));
+  header?.toggleAttribute('data-scrolled', scrollY > 24);
+  if (indicator?.width) {
+    desktopNav?.style.setProperty('--nav-x', `${indicator.left}px`);
+    desktopNav?.style.setProperty('--nav-width', String(indicator.width));
+  }
+  desktopNav?.style.setProperty('--nav-visible', next ? '1' : '0');
+  measureIndicator = false;
   if (next === active) return;
   active = next;
   navigation.forEach((link) => {
@@ -57,10 +71,14 @@ function scheduleNavigation() {
 }
 
 addEventListener('scroll', scheduleNavigation, { passive: true });
-addEventListener('resize', scheduleNavigation, { passive: true });
-addEventListener('pageshow', scheduleNavigation);
+function refreshNavigation() {
+  measureIndicator = true;
+  scheduleNavigation();
+}
+addEventListener('resize', refreshNavigation, { passive: true });
+addEventListener('pageshow', refreshNavigation);
 document.addEventListener('toggle', scheduleNavigation, true);
-document.fonts.ready.then(scheduleNavigation);
+document.fonts.ready.then(refreshNavigation);
 scheduleNavigation();
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');

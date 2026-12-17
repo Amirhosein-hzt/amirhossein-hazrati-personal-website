@@ -24,7 +24,7 @@ const index = (number: number) => String(number).padStart(2, '0');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#080c14" />
+    <meta name="theme-color" content="#091219" />
     <title>{title}</title>
     <meta name="description" content={person.description} />
     <link rel="canonical" href={person.site} />
@@ -55,7 +55,7 @@ const index = (number: number) => String(number).padStart(2, '0');
         <a class="brand" href="#top" aria-label="Home — Amirhossein Hazrati">
           <svg width="40" height="25" viewBox="0 0 40 25" aria-hidden="true">
             <path d="M1 22 8 3h4l7 19M4 15h12M23 3v19M34 3v19M23 12h11" fill="none" stroke="currentColor" stroke-width="2.8" />
-            <path d="M37 20h3v3h-3z" fill="#819bb9" />
+            <path class="brand-mark" d="M37 20h3v3h-3z" />
           </svg>
         </a>
         <nav class="desktop-nav" aria-label="Main navigation">
@@ -78,7 +78,7 @@ const index = (number: number) => String(number).padStart(2, '0');
           <div class="hero-grid">
             <div class="hero-copy">
               <p class="eyebrow hero-role">{person.role}</p>
-              <h1 id="name">Amirhossein <span>Hazrati</span></h1>
+              <h1 id="name"><span>Amirhossein</span> <span>Hazrati</span></h1>
               <p class="hero-line">Systems thinker who engineers solutions.</p>
               <p class="hero-description">I build enterprise software that connects complex business requirements with reliable, maintainable systems.</p>
               <div class="actions hero-actions">
@@ -163,18 +163,20 @@ const index = (number: number) => String(number).padStart(2, '0');
                 <p>I led the architecture, design and implementation of a cost accounting module for Tetis, an ERP platform. The challenge was to make complex financial data operations easier to understand, debug and evolve.</p>
                 <p>The legacy approach concentrated substantial business and database logic in stored procedures. I separated responsibilities and selected data-access techniques according to workload and domain boundaries.</p>
               </div>
-              <figure class="decision">
-                <figcaption>Data access by workload</figcaption>
-                <div class="matrix-labels mono" aria-hidden="true"><span>Workload</span><span>Selected mechanism</span></div>
-                <dl>
-                  {workloads.map(([workload, choice], i) => (
-                    <div class="matrix-row">
-                      <dt><span class="mono row-number" aria-hidden="true">{index(i + 1)}</span>{workload}</dt>
-                      <dd>{choice}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </figure>
+              <div class="decision-slot">
+                <figure class="decision">
+                  <figcaption>Data access by workload</figcaption>
+                  <div class="matrix-labels mono" aria-hidden="true"><span>Workload</span><span>Selected mechanism</span></div>
+                  <dl>
+                    {workloads.map(([workload, choice], i) => (
+                      <div class="matrix-row">
+                        <dt><span class="mono row-number" aria-hidden="true">{index(i + 1)}</span>{workload}</dt>
+                        <dd>{choice}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </figure>
+              </div>
             </div>
             <div class="tradeoff">
               <p class="mono">Trade-off</p>

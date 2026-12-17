@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 
-const sizes = [[1440, 900], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 700], [667, 375]] as const;
+const sizes = [[1920, 1080], [1440, 900], [1280, 720], [1024, 768], [768, 1024], [430, 932], [390, 844], [320, 700], [667, 375]] as const;
 const hashTargets = ['top', 'profile', 'experience', 'engineering', 'expertise', 'contact'];
 const evidence = 'artifacts/screenshots';
 const pdfPath = '/Amirhossein-Hazrati-CV.pdf';
@@ -49,8 +49,6 @@ for (const [width, height] of sizes) {
     expect(layout).toEqual({ noScroll: true, nameFits: true, navFits: true, portraitLoaded: true });
 
     if ((width === 1440 || width === 390 || width === 1280)) {
-      // Let the working entrance finish before capturing the reference frame.
-      await expect.poll(() => page.locator('.hero-copy > h1').evaluate(el => getComputedStyle(el).transform)).toBe('none');
       await page.screenshot({ path: `${evidence}/${width === 390 ? 'mobile' : 'desktop'}-hero-${width}.png`, animations: 'disabled' });
     }
     for (const id of hashTargets.slice(1)) {
@@ -106,18 +104,52 @@ test('desktop keyboard, deep links, resizing, history and live reduced motion', 
   await expect.poll(() => page.locator('main').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(72);
 });
 
-test('native scroll draws the career rail and releases it on resize', async ({ page }) => {
+test('native scroll draws and reverses the career rail across layouts', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const rail = page.locator('.timeline');
   const progress = () => rail.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--rail-progress')));
   await expect.poll(progress).toBeLessThan(.2);
   await rail.evaluate(el => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 710));
+  await page.mouse.wheel(0, 170);
+  await expect.poll(progress).toBeGreaterThan(.2);
+  expect(await progress()).toBeLessThan(.95);
+  await page.screenshot({ path: `${evidence}/desktop-experience-mid-scroll.png` });
   await page.mouse.wheel(0, 500);
   await expect.poll(progress).toBeGreaterThan(.97);
   await page.screenshot({ path: `${evidence}/desktop-experience-rail.png` });
   await page.setViewportSize({ width: 390, height: 844 });
+  await rail.evaluate(el => scrollBy(0, el.getBoundingClientRect().top - innerHeight * .74));
+  await expect.poll(progress).toBeGreaterThan(.1);
+  await expect.poll(progress).toBeLessThan(.8);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(progress).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(progress).toBe(1);
+});
+
+test('engineering connectors follow scroll in both directions and restore with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const matrix = page.locator('.decision-slot');
+  const lastRow = matrix.locator('.matrix-row').last();
+  const connector = () => lastRow.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--connector-progress') || 1));
+  await expect.poll(() => page.locator('.timeline').evaluate(el => el.hasAttribute('data-progressive'))).toBe(true);
+  const positionMatrix = (fraction: number) => matrix.evaluate((el, fraction) => {
+    scrollBy(0, el.getBoundingClientRect().top - innerHeight * fraction);
+  }, fraction);
+  await positionMatrix(.57);
+  await expect.poll(connector).toBeGreaterThan(.05);
+  await expect.poll(connector).toBeLessThan(.95);
+  await page.screenshot({ path: `${evidence}/desktop-matrix-mid-reveal.png` });
+  await positionMatrix(.3);
+  await expect.poll(connector).toBe(1);
+  await positionMatrix(.7);
+  await expect.poll(connector).toBeLessThan(.4);
+  await expect(lastRow).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => lastRow.evaluate(el => (el as HTMLElement).style.getPropertyValue('--connector-progress'))).toBe('');
+  await expect(lastRow).toBeVisible();
 });
 
 test('mobile menu keyboard dismissal, anchor focus and native disclosure', async ({ page }) => {
@@ -170,6 +202,14 @@ test('accessibility and settled visual evidence', async ({ page }) => {
   expect(results.violations).toEqual([]);
   await page.screenshot({ path: `${evidence}/desktop-full-page.png`, fullPage: true });
   await page.screenshot({ path: `${evidence}/desktop-reduced-motion.png` });
+  for (const id of ['profile', 'experience', 'expertise', 'contact']) {
+    await page.locator(`#${id}`).evaluate(el => el.scrollIntoView());
+    await page.screenshot({ path: `${evidence}/desktop-${id}.png` });
+  }
+  await page.locator('#engineering').evaluate(el => {
+    scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * .32);
+  });
+  await page.screenshot({ path: `${evidence}/desktop-engineering-boundary.png` });
   await page.locator('.feature').evaluate(el => el.scrollIntoView());
   await page.screenshot({ path: `${evidence}/desktop-engineering-feature.png` });
   await page.setViewportSize({ width: 390, height: 844 });
