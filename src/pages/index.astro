@@ -1,0 +1,258 @@
+---
+import portrait from '../../assets/portrait.webp';
+import { person, chapters, principles, milestones, contributions, workloads, projects, expertise } from '../data/cv';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/site.css';
+
+const title = `${person.name} — ${person.role}`;
+const socialImage = new URL('/og-image.png', person.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: person.site,
+  image: new URL(portrait.src, person.site).href,
+  sameAs: [person.linkedin],
+  worksFor: { '@type': 'Organization', name: person.employer },
+};
+const index = (number: number) => String(number).padStart(2, '0');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080c14" />
+    <title>{title}</title>
+    <meta name="description" content={person.description} />
+    <link rel="canonical" href={person.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={person.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={person.description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${person.name}, ${person.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5" /></symbol>
+      <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 20V5m-5 5 5-5 5 5" /></symbol>
+      <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" /></symbol>
+      <symbol id="icon-right" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" /></symbol>
+      <symbol id="icon-place" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2" /></symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Home — Amirhossein Hazrati">
+          <svg width="40" height="25" viewBox="0 0 40 25" aria-hidden="true">
+            <path d="M1 22 8 3h4l7 19M4 15h12M23 3v19M34 3v19M23 12h11" fill="none" stroke="currentColor" stroke-width="2.8" />
+            <path d="M37 20h3v3h-3z" fill="#819bb9" />
+          </svg>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          {chapters.map((chapter) => <a href={`#${chapter.toLowerCase()}`}>{chapter}</a>)}
+        </nav>
+        <a class="header-cv" href={person.cv} download>Download CV <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg></a>
+        <details class="mobile-nav">
+          <summary>Menu <span class="menu-icon" aria-hidden="true"></span></summary>
+          <nav aria-label="Mobile navigation">
+            {chapters.map((chapter, i) => <a href={`#${chapter.toLowerCase()}`}><span class="mono" aria-hidden="true">{index(i + 1)}</span>{chapter}</a>)}
+          </nav>
+        </details>
+      </div>
+      <div class="page-progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="top" class="hero" aria-labelledby="name">
+        <div class="wrap hero-wrap">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow hero-role">{person.role}</p>
+              <h1 id="name">Amirhossein <span>Hazrati</span></h1>
+              <p class="hero-line">Systems thinker who engineers solutions.</p>
+              <p class="hero-description">I build enterprise software that connects complex business requirements with reliable, maintainable systems.</p>
+              <div class="actions hero-actions">
+                <a class="button" href={person.cv} download>Download CV <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg></a>
+                <a class="text-link" href="#experience">Explore my experience <svg class="icon" aria-hidden="true"><use href="#icon-down" /></svg></a>
+              </div>
+            </div>
+            <figure class="portrait">
+              <div class="portrait-frame">
+                <div class="portrait-crop">
+                  <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Portrait of Amirhossein Hazrati" fetchpriority="high" loading="eager" />
+                </div>
+              </div>
+              <figcaption class="mono"><svg class="icon" aria-hidden="true"><use href="#icon-place" /></svg>{person.location}</figcaption>
+            </figure>
+          </div>
+          <div class="hero-meta mono">
+            <p>.NET <span>·</span> Angular <span>·</span> SQL Server</p>
+            <div class="hero-meta-links">
+              <a href="#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#icon-right" /></svg></a>
+              <a href="#profile">Explore <svg class="icon" aria-hidden="true"><use href="#icon-down" /></svg></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile" class="chapter profile" aria-labelledby="profile-title">
+        <div class="wrap split">
+          <div>
+            <p class="eyebrow"><span>01</span> / Profile</p>
+            <h2 id="profile-title">Engineering beyond the code.</h2>
+          </div>
+          <div class="profile-content">
+            <p class="lead">I approach software engineering as a <strong>systems problem</strong> — understanding the business, its constraints and the consequences of technical decisions before choosing how to implement a solution.</p>
+            <p>My work focuses on financial and operational software, particularly ERP systems, database-intensive workflows and enterprise integrations. I combine hands-on development with architectural reasoning, taking initiatives from requirements analysis through implementation, deployment and refinement.</p>
+            <ol class="principles" role="list">
+              {principles.map(([label, copy], i) => (
+                <li><span class="mono" aria-hidden="true">{index(i + 1)}</span><h3>{label}</h3><p>{copy}</p></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" class="chapter experience" aria-labelledby="experience-title">
+        <div class="wrap">
+          <div class="chapter-heading">
+            <p class="eyebrow"><span>02</span> / Experience</p>
+            <h2 id="experience-title">Building enterprise systems.</h2>
+          </div>
+          <div class="split job-grid">
+            <ol class="timeline" aria-label="Career timeline" role="list">
+              {milestones.map(([period, label]) => (
+                <li><span class="dot" aria-hidden="true"></span><p class="mono">{period}</p><p>{label}</p></li>
+              ))}
+            </ol>
+            <div class="job">
+              <div class="job-meta"><span>{person.employer}</span><span class="mono">{person.period}</span></div>
+              <h3>{person.role}</h3>
+              <p>I joined to modernize legacy ERP systems and progressed into backend engineering, system design, enterprise integration and cloud-based ERP development. My responsibilities span complex financial workflows, customer requirements and hands-on delivery.</p>
+              <dl class="editorial-rows contributions">
+                {contributions.map(([label, copy]) => <div><dt>{label}</dt><dd>{copy}</dd></div>)}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="engineering" class="chapter engineering" aria-labelledby="engineering-title">
+        <div class="wrap">
+          <div class="chapter-heading work-heading">
+            <p class="eyebrow"><span>03</span> / Selected engineering work</p>
+            <h2 id="engineering-title">Problems worth solving.</h2>
+            <p class="lead">A selection of the systems and decisions that have shaped how I engineer software.</p>
+          </div>
+          <article class="feature" aria-labelledby="feature-title">
+            <div class="work-index"><span class="mono" aria-hidden="true">01</span><p>Industrial cost accounting</p></div>
+            <div class="feature-grid">
+              <div class="feature-copy">
+                <p class="mono context">Tetis cloud ERP · Financial systems</p>
+                <h3 id="feature-title">Rethinking the data layer of cost accounting.</h3>
+                <p>I led the architecture, design and implementation of a cost accounting module for Tetis, an ERP platform. The challenge was to make complex financial data operations easier to understand, debug and evolve.</p>
+                <p>The legacy approach concentrated substantial business and database logic in stored procedures. I separated responsibilities and selected data-access techniques according to workload and domain boundaries.</p>
+              </div>
+              <figure class="decision">
+                <figcaption>Data access by workload</figcaption>
+                <div class="matrix-labels mono" aria-hidden="true"><span>Workload</span><span>Selected mechanism</span></div>
+                <dl>
+                  {workloads.map(([workload, choice], i) => (
+                    <div class="matrix-row">
+                      <dt><span class="mono row-number" aria-hidden="true">{index(i + 1)}</span>{workload}</dt>
+                      <dd>{choice}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </figure>
+            </div>
+            <div class="tradeoff">
+              <p class="mono">Trade-off</p>
+              <p>This approach made responsibilities more explicit and debugging more manageable. Moving logic across layers can introduce execution overhead. I worked to mitigate that through more efficient queries, indexing and pipeline design.</p>
+            </div>
+            <details class="decision-details">
+              <summary>Explore the engineering decision <span class="disclosure-icon" aria-hidden="true"></span></summary>
+              <p>The legacy Windows application relied heavily on large stored procedures that sometimes handled multiple responsibilities in one execution. I kept database-side processing where it made sense for heavy operations, while decomposing other operations into smaller queries and service methods where practical. The design applies domain-driven principles to balance performance with clearer domain boundaries and maintainability.</p>
+            </details>
+          </article>
+          <div class="other-work">
+            {projects.map(({name, context, heading, copy, focus}, i) => (
+              <article class="project">
+                <div class="work-index"><span class="mono" aria-hidden="true">{index(i + 2)}</span><h3>{name}</h3></div>
+                <div>
+                  <p class="mono context">{context}</p>
+                  <p class="project-heading">{heading}</p>
+                  <p>{copy}</p>
+                  <p class="mono focus">{focus}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="expertise" class="chapter expertise" aria-labelledby="expertise-title">
+        <div class="wrap">
+          <div class="split">
+            <div>
+              <p class="eyebrow"><span>04</span> / Expertise</p>
+              <h2 id="expertise-title">A toolkit shaped by real problems.</h2>
+              <p>My core strengths are backend engineering, relational data and enterprise applications, supported by full-stack development and AI-assisted engineering practices.</p>
+            </div>
+            <dl class="editorial-rows skills">
+              {expertise.map(([category, skills], i) => <div><dt><span class="mono" aria-hidden="true">{index(i + 1)}</span>{category}</dt><dd>{skills}</dd></div>)}
+            </dl>
+          </div>
+          <div class="education split">
+            <div>
+              <h3>Technology meets business.</h3>
+              <p class="degree">B.Sc. in Industrial Management</p>
+              <p>Islamic Azad University, Science and Research Branch</p>
+              <p class="mono context">2022 – Present · In progress</p>
+            </div>
+            <div>
+              <p>Studying industrial management complements my work in enterprise software by giving me a broader perspective on business processes, production and operations.</p>
+              <dl class="languages"><div><dt>Persian</dt><dd>Native</dd></div><div><dt>English</dt><dd>Professional working proficiency</dd></div></dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="chapter contact" aria-labelledby="contact-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>05</span> / Contact</p>
+          <h2 id="contact-title">Let’s build something meaningful.</h2>
+          <p class="lead">I’m interested in engineering opportunities where complex problems, thoughtful architecture and business understanding matter. If that sounds like your team, I’d be glad to connect.</p>
+          <div class="actions">
+            <a class="button" href={`mailto:${person.email}`}>Email me <svg class="icon" aria-hidden="true"><use href="#icon-out" /></svg></a>
+            <a class="text-link" href={person.linkedin}>LinkedIn <svg class="icon" aria-hidden="true"><use href="#icon-out" /></svg></a>
+            <a class="text-link" href={person.cv} download>Download CV <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg></a>
+          </div>
+          <div class="contact-meta">
+            <a href={`mailto:${person.email}`}>{person.email}</a>
+            <p><svg class="icon" aria-hidden="true"><use href="#icon-place" /></svg>{person.location}</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <p>© {new Date().getUTCFullYear()} {person.name}</p>
+        <a class="text-link" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#icon-up" /></svg></a>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

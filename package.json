@@ -1,0 +1,37 @@
+{
+  "name": "amirhossein-hazrati-personal-website",
+  "version": "1.0.0",
+  "description": "Amirhossein Hazrati — professional CV",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test",
+    "check:pdf": "node tests/public-pdf.mjs",
+    "audit": "node tests/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "lighthouse": "^13.8.0",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "~5.9"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.23.4 || >=24.0.0"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.15.4"
+  }
+}
